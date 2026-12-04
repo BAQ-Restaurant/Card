@@ -614,6 +614,8 @@ var FALLBACK=[
 var D=FALLBACK;
 
 /* ——— Google Таблица (опубликована в интернете, CSV) ——— */
+var SHEET_ID="1sEWgeVgZD35V5caSnBzU-SeeqqHVOOi8L3Pv0tM3OFo";
+var SHEET_GID="0";
 var CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vTCstHKhq1HvEYBMrfpfesr4rY015Bk3rTd88hJWfK2acpRgB3hE2jk8VpscS5wIlwFtKQqtr4WFARQ/pub?output=csv";
 var KZG={"Салаты":"Салаттар","Закуски":"Тіскебасарлар","Супы":"Сорпалар","Горячее":"Екінші тағамдар",
  "Гарниры":"Гарнирлер","Гриль":"Гриль","Паста и пицца":"Паста мен пицца","Роллы":"Роллдар",
@@ -679,17 +681,73 @@ function build(rows){
   return groups;
 }
 
-(function(){
+var liveOK=false, lastAt=0, jsTag=null;
+
+function useGroups(g, live){
+  if(!g||!g.length) return;
+  if(!live && liveOK) return;
+  if(live) liveOK=true;
+  D=g;
+  var ok=(F==="all"), i;
+  for(i=0;i<D.length;i++) if(D[i].id===F) ok=true;
+  if(!ok) F="all";
+  var y=window.pageYOffset;
+  apply();
+  window.scrollTo(0,y);
+}
+
+/* 1. Опубликованная ссылка — работает всегда, обновляется у Google раз в несколько минут */
+function loadCSV(){
   if(!window.fetch) return;
   fetch(CSV_URL+"&_="+Date.now(),{cache:"no-store"})
     .then(function(r){ return r.ok?r.text():null; })
     .then(function(t){
       if(!t||t.indexOf("<")===0) return;
-      var g=build(parseCSV(t));
-      if(g&&g.length){ D=g; F="all"; apply(); }
+      useGroups(build(parseCSV(t)), false);
     })
     .catch(function(){});
-})();
+}
+
+/* 2. Прямое чтение таблицы — мгновенное, заработает, как только откроют доступ по ссылке */
+window.baqLive=function(resp){
+  try{
+    if(!resp||!resp.table||!resp.table.rows) return;
+    var rows=[[]], t=resp.table.rows, i, j, c, r;
+    for(i=0;i<t.length;i++){
+      c=t[i].c||[]; r=[];
+      for(j=0;j<10;j++){
+        var v=c[j]&&c[j].v!=null?c[j].v:"";
+        if(typeof v==="number") v=String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+        r.push(String(v).trim());
+      }
+      rows.push(r);
+    }
+    useGroups(build(rows), true);
+  }catch(e){}
+};
+function loadLive(){
+  if(jsTag&&jsTag.parentNode) jsTag.parentNode.removeChild(jsTag);
+  jsTag=document.createElement("script");
+  jsTag.async=true;
+  jsTag.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+
+    "/gviz/tq?tqx=out:json;responseHandler:baqLive&headers=1&gid="+SHEET_GID+"&_="+Date.now();
+  jsTag.onerror=function(){};
+  document.head.appendChild(jsTag);
+}
+
+function refresh(force){
+  var now=Date.now();
+  if(!force && now-lastAt<15000) return;
+  lastAt=now;
+  loadCSV();
+  loadLive();
+}
+
+refresh(true);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) refresh(); });
+window.addEventListener("focus",function(){ refresh(); });
+window.addEventListener("pageshow",function(e){ if(e.persisted) refresh(true); });
+setInterval(function(){ if(!document.hidden) refresh(true); },60000);
 
 var T={
  ru:{bk:"Назад",sub:"Меню ресторанного комплекса",ph:"Найти блюдо…",all:"Всё",
