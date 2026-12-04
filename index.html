@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BAQ — ресторанный комплекс, Шымкент</title>
+<meta name="description" content="BAQ — ресторанный комплекс в Шымкенте. Меню, оплата Kaspi, WhatsApp, Wi-Fi, отзывы.">
+<meta name="theme-color" content="#0d0f14">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<style>
+  :root{
+    --bg:#0d0f14;
+    --bg2:#141822;
+    --card:rgba(16,18,24,.56);
+    --card-h:rgba(26,29,37,.72);
+    --line:rgba(240,206,156,.26);
+    --gold:#f0ce9c;
+    --gold-d:#c9a36b;
+    --ivory:#f6f0e6;
+    --muted:rgba(246,240,230,.58);
+    --brown:#4a3522;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ivory);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+    padding:0 0 calc(34px + env(safe-area-inset-bottom));
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:#0a0c11 url(img/bg.jpg) center 18% / cover no-repeat;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 420px at 50% 6%, rgba(240,206,156,.16), transparent 66%),
+      linear-gradient(180deg,
+        rgba(8,10,14,.82) 0%,
+        rgba(8,10,14,.56) 20%,
+        rgba(8,10,14,.74) 38%,
+        rgba(8,10,14,.84) 58%,
+        rgba(6,7,10,.96) 100%);
+  }
+  .grain{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.28;
+    background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:3px 3px;
+  }
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 20px}
+
+  /* language */
+  .lang{
+    display:flex;justify-content:flex-end;gap:4px;
+    padding:calc(14px + env(safe-area-inset-top)) 0 0;
+  }
+  .lang button{
+    appearance:none;border:1px solid var(--line);background:rgba(16,18,24,.55);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    color:var(--ivory);font:inherit;font-size:12px;font-weight:600;letter-spacing:.06em;
+    padding:7px 12px;border-radius:999px;cursor:pointer;transition:.22s;
+  }
+  .lang button.on{background:var(--gold);color:#17120a;border-color:var(--gold)}
+
+  /* header */
+  header{text-align:center;padding:16px 0 4px}
+  .logo{
+    width:min(78%,300px);height:auto;display:block;margin:0 auto;
+    filter:drop-shadow(0 10px 30px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(240,206,156,.25));
+  }
+  .tag{
+    margin:16px auto 0;max-width:330px;
+    font-size:15.5px;line-height:1.55;color:rgba(246,240,230,.82);letter-spacing:.015em;
+    text-shadow:0 2px 14px rgba(0,0,0,.6);
+  }
+  .orn{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    margin:18px auto 20px;max-width:240px;color:var(--gold-d);
+  }
+  .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+  .orn svg{width:16px;height:16px;opacity:.85;flex:none}
+
+  /* pills */
+  .pills{display:flex;flex-direction:column;gap:9px;align-items:center;margin-bottom:22px}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(16,18,24,.55);border:1px solid var(--line);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;
+    color:var(--ivory);text-decoration:none;transition:.22s;
+  }
+  .pill:active{transform:scale(.97)}
+  .pill svg{width:15px;height:15px;flex:none;color:var(--gold)}
+  .status{font-size:13px;color:var(--muted);font-weight:500;border-style:dashed}
+  .dot{width:7px;height:7px;border-radius:50%;background:#58c47a;flex:none;
+       box-shadow:0 0 0 3px rgba(88,196,122,.18)}
+  .dot.off{background:#c46262;box-shadow:0 0 0 3px rgba(196,98,98,.18)}
+
+  /* cards */
+  .cards{display:flex;flex-direction:column;gap:11px}
+  .card{
+    display:flex;align-items:center;gap:15px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
+    box-shadow:0 8px 28px rgba(0,0,0,.34);
+    padding:15px 17px;text-decoration:none;color:var(--ivory);
+    font:inherit;cursor:pointer;transition:.24s cubic-bezier(.2,.7,.3,1);
+    opacity:0;transform:translateY(14px);
+  }
+  .card.in{opacity:1;transform:none}
+  .card:active{transform:scale(.985);background:var(--card-h)}
+  @media (hover:hover){.card:hover{background:var(--card-h);border-color:rgba(240,206,156,.42);transform:translateY(-2px)}}
+  .ic{
+    width:46px;height:46px;border-radius:14px;flex:none;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(240,206,156,.20),rgba(240,206,156,.06));
+    border:1px solid rgba(240,206,156,.22);color:var(--gold);
+  }
+  .ic svg{width:22px;height:22px}
+  .tx{flex:1;min-width:0}
+  .t1{display:block;font-size:16px;font-weight:650;letter-spacing:.01em;margin-bottom:3px}
+  .t2{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+  .ar{color:var(--gold-d);flex:none;font-size:19px;line-height:1;opacity:.75}
+
+  footer{text-align:center;margin-top:30px;font-size:11.5px;color:rgba(246,240,230,.34);letter-spacing:.07em}
+  footer a{color:inherit;text-decoration:none}
+
+  /* modal */
+  .ov{
+    position:fixed;inset:0;z-index:40;display:none;
+    align-items:center;justify-content:center;padding:22px;
+    background:rgba(5,6,9,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  }
+  .ov.on{display:flex;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{
+    width:100%;max-width:360px;background:linear-gradient(170deg,#191d27,#12151c);
+    border:1px solid var(--line);border-radius:22px;padding:24px 22px;text-align:center;
+    animation:up .26s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes up{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  .sheet h3{margin:12px 0 3px;font-size:18px;font-weight:650}
+  .sheet p{margin:0 0 17px;font-size:13px;color:var(--muted)}
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);
+    border-radius:13px;padding:11px 14px;margin-bottom:9px;text-align:left;
+  }
+  .row small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.09em;margin-bottom:2px}
+  .row b{font-size:15px;font-weight:650;letter-spacing:.02em;word-break:break-all}
+  .cp{
+    appearance:none;border:1px solid var(--line);background:rgba(240,206,156,.12);
+    color:var(--gold);border-radius:9px;padding:7px 11px;font:inherit;font-size:11.5px;
+    font-weight:650;cursor:pointer;flex:none;transition:.2s;
+  }
+  .cp:active{transform:scale(.94)}
+  .close{
+    width:100%;margin-top:7px;appearance:none;border:0;border-radius:13px;
+    background:var(--gold);color:#17120a;font:inherit;font-size:14.5px;font-weight:700;
+    padding:13px;cursor:pointer;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);z-index:60;
+    background:var(--gold);color:#17120a;font-size:13px;font-weight:650;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.26s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+    .card{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap">
+
+  <div class="lang">
+    <button type="button" id="bru" class="on">РУС</button>
+    <button type="button" id="bkz">ҚАЗ</button>
+  </div>
+
+  <header>
+    <img class="logo" src="img/logo.png" alt="BAQ — ресторанный комплекс">
+    <p class="tag" id="tag">Место для встреч, вкуса и эмоций</p>
+    <div class="orn">
+      <i></i>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c1.6 2.1 2.4 4 2.4 5.7 0 .7-.1 1.3-.4 1.9 1.1-.8 2.4-1.2 3.8-1.2 1.2 0 2.4.3 3.6.9-1.4 2.3-3 3.7-4.6 4.3-.8.3-1.6.4-2.3.3.7.6 1.3 1.4 1.8 2.4-1.3.5-2.6.8-3.8.8-1.3 0-2.6-.3-3.9-.8.5-1 1.1-1.8 1.8-2.4-.7.1-1.5 0-2.3-.3-1.6-.6-3.2-2-4.6-4.3 1.2-.6 2.4-.9 3.6-.9 1.4 0 2.7.4 3.8 1.2-.3-.6-.4-1.2-.4-1.9C9.6 7 10.4 5.1 12 3z"/></svg>
+      <i></i>
+    </div>
+  </header>
+
+  <div class="pills">
+    <a class="pill" id="addr" href="https://2gis.kz/shymkent/firm/70000001036179462" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Нурсат, 120/1</span>
+    </a>
+    <div class="pill status" id="stat"><span class="dot" id="dot"></span><span id="sttx">Ежедневно 15:00 — 03:00</span></div>
+  </div>
+
+  <main class="cards" id="cards">
+
+    <a class="card" href="menu/">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h13a2 2 0 0 1 2 2v16l-4-2-4 2-4-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg></span>
+      <span class="tx"><span class="t1" id="m1">Меню</span><span class="t2" id="m2">Блюда, напитки и цены</span></span>
+      <span class="ar">›</span>
+    </a>
+
+    <a class="card" href="https://pay.kaspi.kz/pay/nbfyq0hx" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg></span>
+      <span class="tx"><span class="t1" id="k1">Оплатить</span><span class="t2" id="k2">Оплата через Kaspi</span></span>
+      <span class="ar">›</span>
+    </a>
+
+    <a class="card" href="https://wa.me/77758111136" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.74.46 3.44 1.32 4.94L2.1 22l5.36-1.4a9.8 9.8 0 0 0 4.58 1.16h.01c5.43 0 9.84-4.4 9.84-9.84C21.89 6.4 17.48 2 12.04 2zm0 17.96h-.01a8.2 8.2 0 0 1-4.15-1.13l-.3-.18-3.18.83.85-3.1-.2-.32a8.14 8.14 0 0 1-1.25-4.36c0-4.5 3.67-8.17 8.18-8.17 2.18 0 4.23.85 5.78 2.4a8.11 8.11 0 0 1 2.39 5.78c0 4.5-3.67 8.25-8.11 8.25zm4.49-6.14c-.25-.13-1.45-.72-1.68-.8-.22-.08-.39-.12-.55.12s-.63.8-.77.96c-.14.17-.28.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.55-1.33-.76-1.82-.2-.47-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.22.25-.85.84-.85 2.03s.88 2.35 1 2.51c.12.17 1.72 2.63 4.17 3.69.58.25 1.04.4 1.39.52.59.18 1.12.16 1.54.1.47-.07 1.45-.59 1.65-1.17.2-.57.2-1.07.14-1.17-.06-.11-.22-.17-.47-.29z"/></svg></span>
+      <span class="tx"><span class="t1" id="w1">WhatsApp</span><span class="t2" id="w2">Бронь стола и вопросы</span></span>
+      <span class="ar">›</span>
+    </a>
+
+    <a class="card" href="tel:+77758111136">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.8 2.1z"/></svg></span>
+      <span class="tx"><span class="t1" id="p1">Позвонить</span><span class="t2">+7 775 811 11 36</span></span>
+      <span class="ar">›</span>
+    </a>
+
+    <button class="card" type="button" id="wifi">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a16 16 0 0 1 19 0M5.5 12.5a11.5 11.5 0 0 1 13 0M8.5 16a7 7 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>
+      <span class="tx"><span class="t1" id="f1">Wi-Fi</span><span class="t2" id="f2">Бесплатный интернет для гостей</span></span>
+      <span class="ar">›</span>
+    </button>
+
+    <a class="card" href="https://2gis.kz/shymkent/firm/70000001036179462/tab/reviews" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9z"/></svg></span>
+      <span class="tx"><span class="t1" id="r1">Оставить отзыв</span><span class="t2" id="r2">Расскажите о нас в 2ГИС</span></span>
+      <span class="ar">›</span>
+    </a>
+
+    <a class="card" href="https://instagram.com/baq_restocomplex" target="_blank" rel="noopener">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+      <span class="tx"><span class="t1">Instagram</span><span class="t2">@baq_restocomplex</span></span>
+      <span class="ar">›</span>
+    </a>
+
+  </main>
+
+  <footer>Powered by <a href="https://paydanfc.kz" target="_blank" rel="noopener">paydanfc</a></footer>
+</div>
+
+<div class="ov" id="ov">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <span class="ic" style="margin:0 auto;display:grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a16 16 0 0 1 19 0M5.5 12.5a11.5 11.5 0 0 1 13 0M8.5 16a7 7 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg></span>
+    <h3 id="s1">Wi-Fi для гостей</h3>
+    <p id="s2">Подключайтесь и отдыхайте</p>
+    <div class="row">
+      <span><small id="s3">СЕТЬ</small><b>TP-Link_A45E</b></span>
+      <button class="cp" type="button" data-v="TP-Link_A45E">⧉</button>
+    </div>
+    <div class="row">
+      <span><small id="s4">ПАРОЛЬ</small><b>88874166</b></span>
+      <button class="cp" type="button" data-v="88874166">⧉</button>
+    </div>
+    <button class="close" type="button" id="cl">Готово</button>
+  </div>
+</div>
+<div class="toast" id="tst">Скопировано</div>
+
+<script>
+(function(){
+  var T={
+    ru:{tag:"Место для встреч, вкуса и эмоций",addr:"Нурсат, 120/1",
+        open:"Открыто сейчас · до 03:00",closed:"Закрыто · откроемся в 15:00",
+        m1:"Меню",m2:"Блюда, напитки и цены",k1:"Оплатить",k2:"Оплата через Kaspi",
+        w1:"WhatsApp",w2:"Бронь стола и вопросы",p1:"Позвонить",
+        f1:"Wi-Fi",f2:"Бесплатный интернет для гостей",
+        r1:"Оставить отзыв",r2:"Расскажите о нас в 2ГИС",
+        s1:"Wi-Fi для гостей",s2:"Подключайтесь и отдыхайте",s3:"СЕТЬ",s4:"ПАРОЛЬ",
+        cl:"Готово",cop:"Скопировано"},
+    kz:{tag:"Кездесулер, дәм мен эмоциялар мекені",addr:"Нұрсат, 120/1",
+        open:"Қазір ашық · 03:00-ге дейін",closed:"Жабық · 15:00-де ашыламыз",
+        m1:"Мәзір",m2:"Тағамдар, сусындар және бағалар",k1:"Төлеу",k2:"Kaspi арқылы төлем",
+        w1:"WhatsApp",w2:"Үстел броны және сұрақтар",p1:"Қоңырау шалу",
+        f1:"Wi-Fi",f2:"Қонақтарға тегін интернет",
+        r1:"Пікір қалдыру",r2:"2ГИС-те біз туралы жазыңыз",
+        s1:"Қонақтарға Wi-Fi",s2:"Қосылыңыз және демалыңыз",s3:"ЖЕЛІ",s4:"ҚҰПИЯ СӨЗ",
+        cl:"Дайын",cop:"Көшірілді"}
+  };
+  var L="ru", $=function(i){return document.getElementById(i)};
+
+  function openNow(){
+    var m;
+    try{
+      var p=new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Almaty",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":");
+      m=parseInt(p[0],10)*60+parseInt(p[1],10);
+    }catch(e){var d=new Date();m=d.getHours()*60+d.getMinutes();}
+    return m>=900||m<180;
+  }
+
+  function apply(){
+    var t=T[L];
+    document.documentElement.lang=(L==="kz"?"kk":"ru");
+    $("tag").textContent=t.tag;
+    $("addr").lastElementChild.textContent=t.addr;
+    var on=openNow();
+    $("sttx").textContent=on?t.open:t.closed;
+    $("dot").className="dot"+(on?"":" off");
+    ["m1","m2","k1","k2","w1","w2","p1","f1","f2","r1","r2","s1","s2","s3","s4"].forEach(function(k){
+      var e=$(k); if(e) e.textContent=t[k];
+    });
+    $("cl").textContent=t.cl;
+    $("bru").className=(L==="ru"?"on":"");
+    $("bkz").className=(L==="kz"?"on":"");
+    try{localStorage.setItem("baq_lang",L)}catch(e){}
+  }
+
+  try{var s=localStorage.getItem("baq_lang"); if(s==="kz"||s==="ru") L=s;}catch(e){}
+  $("bru").onclick=function(){L="ru";apply()};
+  $("bkz").onclick=function(){L="kz";apply()};
+  apply();
+  setInterval(apply,60000);
+
+  var cards=document.querySelectorAll(".card");
+  for(var i=0;i<cards.length;i++){
+    (function(el,n){setTimeout(function(){el.className+=" in"},90+n*65)})(cards[i],i);
+  }
+
+  var ov=$("ov");
+  $("wifi").onclick=function(){ov.className="ov on"};
+  $("cl").onclick=function(){ov.className="ov"};
+  ov.onclick=function(e){if(e.target===ov) ov.className="ov"};
+
+  var tst=$("tst"),tm;
+  document.querySelectorAll(".cp").forEach(function(b){
+    b.onclick=function(){
+      var v=b.getAttribute("data-v");
+      var done=function(){
+        tst.textContent=T[L].cop; tst.className="toast on";
+        clearTimeout(tm); tm=setTimeout(function(){tst.className="toast"},1500);
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(v).then(done,done);
+      }else{
+        var a=document.createElement("textarea");a.value=v;document.body.appendChild(a);
+        a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a);done();
+      }
+    };
+  });
+})();
+</script>
+</body>
+</html>
