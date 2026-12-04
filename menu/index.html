@@ -613,55 +613,55 @@ var FALLBACK=[
 ];
 var D=FALLBACK;
 
-/* ——— Google Таблица ——— */
-var SHEET_ID="1sEWgeVgZD35V5caSnBzU-SeeqqHVOOi8L3Pv0tM3OFo";
-var SHEET_GID="0";
-var PH={
- "Салаты|":"salaty","Закуски|Холодные закуски":"holod","Закуски|Закуски к пиву":"zakus",
- "Закуски|Горячие закуски":"goryach","Супы|":"supy","Супы|Хлеб":"hleb","Горячее|":"vtorye",
- "Гарниры|":"garniry","Гриль|Мясо на гриле":"myaso","Гриль|Рыба на гриле":"ryba",
- "Паста и пицца|Пасты":"pasta","Паста и пицца|Пицца":"pizza","Паста и пицца|Хачапури":"hacha",
- "Роллы|":"rolly","Роллы|Жареные роллы":"rollyf","Роллы|Запечённые роллы":"rollyb",
- "Шашлыки|":"shashlyk","На компанию|":"company","Детское меню|":"kids","Десерты|":"desert",
- "Напитки|Чай":"chay","Напитки|Кофе":"kofe","Напитки|Фреш":"fresh","Напитки|Лимонады":"limonad",
- "Напитки|Молочные коктейли":"milk","Бар|Алкогольные коктейли":"cocktail","Бар|Shot drinks":"shots",
- "Бар|Виски":"whisky","Бар|Водка":"vodka","Бар|Грузинские вина":"wine","Бар|Разливное пиво":"beer",
- "Бар|Закуски к пиву":"barsnack"
-};
+/* ——— Google Таблица (опубликована в интернете, CSV) ——— */
+var CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vTCstHKhq1HvEYBMrfpfesr4rY015Bk3rTd88hJWfK2acpRgB3hE2jk8VpscS5wIlwFtKQqtr4WFARQ/pub?output=csv";
 var KZG={"Салаты":"Салаттар","Закуски":"Тіскебасарлар","Супы":"Сорпалар","Горячее":"Екінші тағамдар",
  "Гарниры":"Гарнирлер","Гриль":"Гриль","Паста и пицца":"Паста мен пицца","Роллы":"Роллдар",
  "Шашлыки":"Кәуаптар","На компанию":"Компанияға","Детское меню":"Балалар мәзірі","Десерты":"Десерттер",
  "Напитки":"Сусындар","Бар":"Бар","Акции":"Акциялар"};
 
-function cell(c){ if(!c||c.v===null||c.v===undefined) return "";
-  if(typeof c.v==="number"){ var n=Math.round(c.v); return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," "); }
-  return String(c.v).trim(); }
+function parseCSV(t){
+  var rows=[],row=[],f="",q=false,i,c;
+  t=t.replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+  for(i=0;i<t.length;i++){
+    c=t.charAt(i);
+    if(q){
+      if(c==='"'){ if(t.charAt(i+1)==='"'){ f+='"'; i++; } else q=false; }
+      else f+=c;
+    }else{
+      if(c==='"') q=true;
+      else if(c===","){ row.push(f); f=""; }
+      else if(c==="\n"){ row.push(f); f=""; rows.push(row); row=[]; }
+      else f+=c;
+    }
+  }
+  if(f.length||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function cv(r,n){ var v=r[n]; return v==null?"":String(v).trim(); }
 function yes(v){ v=(v||"").toLowerCase(); return v==="да"||v==="иә"||v==="yes"||v==="+"||v==="true"||v==="1"; }
 
 function build(rows){
-  var groups=[], byName={}, promo=[], n=0;
-  for(var i=0;i<rows.length;i++){
-    var c=rows[i].c||[];
-    var gr=cell(c[0]), sec=cell(c[1]), nr=cell(c[2]);
+  var groups=[], byName={}, promo=[], n=0, i;
+  for(i=1;i<rows.length;i++){
+    var r=rows[i]||[];
+    var gr=cv(r,0), sec=cv(r,1), nr=cv(r,2);
     if(!gr||!nr) continue;
-    if(yes(cell(c[9]))) continue;
-    var it={r:nr,k:cell(c[3])||nr,p:cell(c[6])};
-    var dr=cell(c[4]), dk=cell(c[5]);
+    if(yes(cv(r,9))) continue;
+    var it={r:nr,k:cv(r,3)||nr,p:cv(r,6)};
+    var dr=cv(r,4), dk=cv(r,5);
     if(dr) it.dr=dr;
     if(dk) it.dk=dk;
-    var old=cell(c[8]);
-    if(yes(cell(c[7]))){ it.ak=true; if(old) it.op=old; promo.push(it); }
+    if(yes(cv(r,7))){ it.ak=true; var old=cv(r,8); if(old) it.op=old; promo.push(it); }
     n++;
     var G=byName[gr];
     if(!G){ G={id:"g"+groups.length,r:gr,k:KZG[gr]||gr,s:[],_m:{}}; byName[gr]=G; groups.push(G); }
     var S=G._m[sec];
-    if(!S){ S={i:[]}; if(sec){ S.r=sec; S.k=sec; }
-      var ph=PH[gr+"|"+sec]; if(ph) S.ph=ph;
-      G._m[sec]=S; G.s.push(S); }
+    if(!S){ S={i:[]}; if(sec){ S.r=sec; S.k=sec; } G._m[sec]=S; G.s.push(S); }
     S.i.push(it);
   }
   if(!n) return null;
-  for(var j=0;j<groups.length;j++) delete groups[j]._m;
+  for(i=0;i<groups.length;i++) delete groups[i]._m;
   if(promo.length){
     var ex=byName["Акции"]||byName["Акциялар"];
     if(ex){
@@ -679,19 +679,16 @@ function build(rows){
   return groups;
 }
 
-window.baqSheet=function(resp){
-  try{
-    if(!resp||!resp.table||!resp.table.rows) return;
-    var g=build(resp.table.rows);
-    if(g&&g.length){ D=g; F="all"; apply(); }
-  }catch(e){}
-};
 (function(){
-  var sc=document.createElement("script");
-  sc.src="https://docs.google.com/spreadsheets/d/"+SHEET_ID+
-    "/gviz/tq?tqx=out:json;responseHandler:baqSheet&headers=1&gid="+SHEET_GID+"&_="+Date.now();
-  sc.async=true;
-  document.head.appendChild(sc);
+  if(!window.fetch) return;
+  fetch(CSV_URL+"&_="+Date.now(),{cache:"no-store"})
+    .then(function(r){ return r.ok?r.text():null; })
+    .then(function(t){
+      if(!t||t.indexOf("<")===0) return;
+      var g=build(parseCSV(t));
+      if(g&&g.length){ D=g; F="all"; apply(); }
+    })
+    .catch(function(){});
 })();
 
 var T={
